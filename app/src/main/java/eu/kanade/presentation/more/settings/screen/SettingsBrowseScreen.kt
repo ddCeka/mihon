@@ -49,6 +49,10 @@ data object SettingsBrowseScreen : SearchableSettings {
                         preference = sourcePreferences.showContentRating,
                         title = stringResource(MR.strings.pref_show_content_rating),
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.showLastUsedSource,
+                        title = stringResource(MR.strings.pref_show_last_used_source),
+                    ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.extensionStores),
                         subtitle = pluralStringResource(MR.plurals.num_repos, reposCount.toInt(), reposCount),
