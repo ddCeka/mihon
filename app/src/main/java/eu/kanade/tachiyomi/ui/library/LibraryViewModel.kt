@@ -71,6 +71,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaStatus
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.model.applyFilter
+import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.model.legacyLangOf
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
@@ -392,6 +393,7 @@ class LibraryViewModel(
             libraryPreferences.languageBadge.changes(),
             libraryPreferences.contentRatingBadge.changes(),
             libraryPreferences.autoUpdateMangaRestrictions.changes(),
+            libraryPreferences.sourceBadge.changes(),
 
             preferences.downloadedOnly.changes(),
             libraryPreferences.filterDownloaded.changes(),
@@ -408,14 +410,15 @@ class LibraryViewModel(
                 languageBadge = it[3] as Boolean,
                 contentRatingBadge = it[4] as Boolean,
                 skipOutsideReleasePeriod = LibraryPreferences.MANGA_OUTSIDE_RELEASE_PERIOD in (it[5] as Set<*>),
-                globalFilterDownloaded = it[6] as Boolean,
-                filterDownloaded = it[7] as TriState,
-                filterUnread = it[8] as TriState,
-                filterStarted = it[9] as TriState,
-                filterBookmarked = it[10] as TriState,
-                filterCompleted = it[11] as TriState,
-                filterIntervalCustom = it[12] as TriState,
-            )
+                sourceBadge = it[6] as Boolean,
+                globalFilterDownloaded = it[7] as Boolean,
+                filterDownloaded = it[8] as TriState,
+                filterUnread = it[9] as TriState,
+                filterStarted = it[10] as TriState,
+                filterBookmarked = it[11] as TriState,
+                filterCompleted = it[12] as TriState,
+                filterIntervalCustom = it[13] as TriState,
+            )            
         }
     }
 
@@ -452,6 +455,11 @@ class LibraryViewModel(
                             manga.unreadCount
                         } else {
                             0
+                        },
+                        sourceId = if (preferences.sourceBadge && source !is StubSource && !manga.manga.isLocal()) {
+                            source.id
+                        } else {
+                            null
                         },
                         isLocal = if (preferences.localBadge) {
                             manga.manga.isLocal()
@@ -782,6 +790,7 @@ class LibraryViewModel(
         val languageBadge: Boolean,
         val contentRatingBadge: Boolean,
         val skipOutsideReleasePeriod: Boolean,
+        val sourceBadge: Boolean,
 
         val globalFilterDownloaded: Boolean,
         val filterDownloaded: TriState,

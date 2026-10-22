@@ -54,6 +54,7 @@ internal fun LibraryComfortableGrid(
                     }
                 },
                 coverBadgeEnd = {
+                    SourceIconBadge(sourceId = libraryItem.badges.sourceId)
                     if (libraryItem.badges.showContentRating) {
                         ContentRatingBadge(contentRating = manga.contentRating)
                     } else {
