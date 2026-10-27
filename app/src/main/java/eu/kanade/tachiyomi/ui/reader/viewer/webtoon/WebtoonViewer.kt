@@ -227,8 +227,9 @@ class WebtoonViewer(val activity: ReaderActivity, val isContinuous: Boolean = tr
      * Tells this viewer to set the given [chapters] as active.
      */
     override fun setChapters(chapters: ViewerChapters) {
-        val forceTransition = general.alwaysShowChapterTransition || tracker.currentPage is ChapterTransition
+        val forceTransition = general.alwaysShowChapterTransition
         val lockedPage = adapter.items.getOrNull(layoutManager.findFirstVisibleItemPosition()) as? LockedPage
+        tracker.reset()
         adapter.setChapters(chapters, forceTransition)
 
         lockedPage?.current?.takeIf { it != lockedPage }?.let { page ->
