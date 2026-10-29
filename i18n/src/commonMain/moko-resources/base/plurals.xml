@@ -40,11 +40,6 @@
         <item quantity="other">%d days</item>
     </plurals>
 
-    <plurals name="pref_pages">
-        <item quantity="one">1 page</item>
-        <item quantity="other">%1$s pages</item>
-    </plurals>
-
     <plurals name="auto_scroll_interval">
         <item quantity="one">%1$d second a screen</item>
         <item quantity="other">%1$d seconds a screen</item>
