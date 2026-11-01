@@ -16,6 +16,7 @@ and this repository don't fucking care for [Semantic Versioning](https://semver.
 - `Other` - for technical stuff.
 
 ### Added
+- Add Spooky theme
 - Add display chapter number in the continue reading button
 - Add Retro theme
 - Add mass uninstall orphaned extension button
