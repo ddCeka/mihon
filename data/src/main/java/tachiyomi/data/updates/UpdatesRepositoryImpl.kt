@@ -116,6 +116,7 @@ class UpdatesRepositoryImpl(
         bookmark = bookmark,
         lastPageRead = lastPageRead,
         sourceId = sourceId,
+        dateUpload = dateUpload,
         dateFetch = dateFetch,
         chapterLanguage = chapterLanguage.takeIf { it != mangaLanguage },
         contentAccess = ContentAccess.of(contentAccess.toInt(), unlockAt),
