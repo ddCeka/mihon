@@ -59,7 +59,6 @@ import eu.kanade.presentation.manga.components.LOCKED_ALPHA
 import eu.kanade.presentation.manga.components.LockedImageFilter
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.manga.components.READ_IMAGE_ALPHA
-import eu.kanade.presentation.manga.components.UnreadDot
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.download.model.Download
@@ -260,7 +259,6 @@ fun UpdatesUiItem(
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         var textHeight by remember { mutableIntStateOf(0) }
-                        if (!update.read) UnreadDot(readable = readable)
                         if (update.bookmark) {
                             Icon(
                                 imageVector = MaterialSymbols.RoundedFilled.Bookmark,
@@ -602,7 +600,6 @@ private fun GroupedChapterItem(
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     var textHeight by remember { mutableIntStateOf(0) }
-                    if (!update.read) UnreadDot(readable = readable)
                     if (update.bookmark) {
                         Icon(
                             imageVector = MaterialSymbols.RoundedFilled.Bookmark,
