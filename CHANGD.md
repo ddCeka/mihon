@@ -69,6 +69,7 @@ and this repository don't fucking care for [Semantic Versioning](https://semver.
 - Remove firebase dependencies
 
 ### Fixed
+- Fix preference search highlighting when groups are hidden
 - Fix queued downloads and retry stalled worker starts
 - Fix splash lag on Android 12 and below
 - Fix default category download exclusion
