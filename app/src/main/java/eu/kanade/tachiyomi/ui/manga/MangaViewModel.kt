@@ -302,6 +302,7 @@ class MangaViewModel(
             val _ = it.selectedChapters
             val _ = it.hasUnreadChapters
             val _ = it.hasReadChapters
+            val _ = it.nextUnreadChapter
             val _ = it.missingChapterCount
         }
         .flowOn(Dispatchers.IO)
@@ -1156,6 +1157,13 @@ class MangaViewModel(
 
             val hasReadChapters by lazy {
                 chapters.fastAny { it.chapter.read }
+            }
+
+            /**
+             * Keep this aligned with [MangaViewModel.getNextUnreadChapter].
+             */
+            val nextUnreadChapter by lazy {
+                chapters.getNextUnread(manga, downloadedOnly)
             }
 
             val missingChapterCount by lazy {
