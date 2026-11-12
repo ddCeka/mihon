@@ -57,6 +57,7 @@ class ChapterLoader(
                 // otherwise use the requested page. Before getPages, which starts loading from it.
                 if (!chapter.chapter.read || forceResume) {
                     chapter.requestedPage = chapter.chapter.lastPageRead
+                    chapter.requestedPageOffset = chapter.chapter.lastPageReadOffset
                 }
 
                 val pages = loader.getPages()
