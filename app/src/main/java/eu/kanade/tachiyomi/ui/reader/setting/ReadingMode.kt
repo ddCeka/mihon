@@ -11,6 +11,8 @@ import eu.kanade.tachiyomi.ui.reader.viewer.pager.VerticalPagerViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuViewer
 import eu.kanade.tachiyomi.ui.reader.viewer.webgpu.WebGpuViewerContinuous
 import eu.kanade.tachiyomi.ui.reader.viewer.webtoon.WebtoonViewer
+import eu.kanade.tachiyomi.util.defaultReaderType
+import eu.kanade.tachiyomi.util.mangaType
 import mihon.app.di.appGraph
 import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
 import mihon.icons.custommaterialsymbols.rounded.ReaderLeftToRight
@@ -82,14 +84,19 @@ enum class ReadingMode(
                 ?: fromPreference(default)
         }
 
-        fun resolve(manga: Manga?, default: Int): ReadingMode {
+        fun resolve(manga: Manga?, default: Int, sourceName: String? = null): ReadingMode {
             val readingMode = of(manga, default)
             if (readingMode != AUTO) return readingMode
             return when (manga?.preferredReadingMode) {
                 PreferredReadingMode.RightToLeft -> RIGHT_TO_LEFT
                 PreferredReadingMode.LeftToRight -> LEFT_TO_RIGHT
                 PreferredReadingMode.LongStrip -> WEBTOON
-                null -> fromPreference(default).takeIf { it != AUTO } ?: RIGHT_TO_LEFT
+                null -> {
+                    val heuristicFlag = manga?.defaultReaderType(manga.mangaType(sourceName = sourceName))
+                    fromPreference(heuristicFlag).takeIf { it != DEFAULT && it != AUTO }
+                        ?: fromPreference(default).takeIf { it != AUTO }
+                        ?: RIGHT_TO_LEFT
+                }
             }
         }
 
