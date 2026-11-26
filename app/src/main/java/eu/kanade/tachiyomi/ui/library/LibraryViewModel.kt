@@ -578,16 +578,17 @@ class LibraryViewModel(
     fun downloadChapters(chapters: Map<Manga, List<Chapter>>) {
         appScope.launch {
             chapters.forEach { (manga, mangaChapters) ->
-                downloadManager.downloadChapters(manga, mangaChapters)
+                if (mangaChapters.isNotEmpty()) {
+                    downloadManager.downloadChapters(manga, mangaChapters)
+                }
             }
         }
         clearSelection()
     }
 
     private fun List<Chapter>.filterDownloadable(manga: Manga): List<Chapter> {
-        val queuedDownloads = downloadManager.getQueuedDownloadsByChapterId()
         val downloadedChapterIds = downloadManager.getDownloadedChapterIds(this, manga)
-        return fastFilterNot { it.id in queuedDownloads || it.id in downloadedChapterIds }
+        return fastFilterNot { it.id in downloadedChapterIds }
     }
 
     /**
