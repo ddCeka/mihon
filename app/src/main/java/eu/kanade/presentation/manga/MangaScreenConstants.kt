@@ -5,6 +5,7 @@ enum class DownloadAction(val limit: Int = Int.MAX_VALUE) {
     NEXT_5_CHAPTERS(5),
     NEXT_10_CHAPTERS(10),
     NEXT_25_CHAPTERS(25),
+    NOT_DOWNLOADED_CHAPTERS,
     UNREAD_CHAPTERS,
     BOOKMARKED_CHAPTERS,
 }

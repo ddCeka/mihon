@@ -737,8 +737,18 @@ class MangaViewModel(
         return successState.chapters.getNextUnread(successState.manga, successState.downloadedOnly)
     }
 
+    private fun getChapterItems(): List<ChapterList.Item> {
+        return if (skipFiltered) filteredChapters.orEmpty() else allChapters.orEmpty()
+    }
+
+    private fun getAllNotDownloadedChapters(): List<Chapter> {
+        return getChapterItems()
+            .filter { (_, dlStatus) -> dlStatus != Download.State.DOWNLOADED }
+            .map { it.chapter }
+    }
+
     private fun getUnreadChapters(): List<Chapter> {
-        val chapterItems = if (skipFiltered) filteredChapters.orEmpty() else allChapters.orEmpty()
+        val chapterItems = getChapterItems()
         return chapterItems
             .filter { (chapter, dlStatus) -> !chapter.read && dlStatus != Download.State.DOWNLOADED }
             .map { it.chapter }
@@ -751,7 +761,7 @@ class MangaViewModel(
     }
 
     private fun getBookmarkedChapters(): List<Chapter> {
-        val chapterItems = if (skipFiltered) filteredChapters.orEmpty() else allChapters.orEmpty()
+        val chapterItems = getChapterItems()
         return chapterItems
             .filter { (chapter, dlStatus) -> chapter.bookmark && dlStatus != Download.State.DOWNLOADED }
             .map { it.chapter }
@@ -837,6 +847,7 @@ class MangaViewModel(
 
     fun runDownloadAction(action: DownloadAction) {
         val chapters = when (action) {
+            DownloadAction.NOT_DOWNLOADED_CHAPTERS -> getAllNotDownloadedChapters()
             DownloadAction.UNREAD_CHAPTERS -> getUnreadChapters()
             DownloadAction.BOOKMARKED_CHAPTERS -> getBookmarkedChapters()
             else -> getUnreadChaptersSorted()

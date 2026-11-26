@@ -553,10 +553,16 @@ class LibraryViewModel(
         val mangas = selectedManga
         appScope.launch {
             val candidates = mangas.associateWith { manga ->
-                val chapters = if (action == DownloadAction.BOOKMARKED_CHAPTERS) {
-                    getBookmarkedChaptersByMangaId.await(manga.id)
-                } else {
-                    getNextChapters.await(manga.id)
+                val chapters = when (action) {
+                    DownloadAction.NOT_DOWNLOADED_CHAPTERS -> {
+                        getChaptersByMangaId.await(manga.id, applyChapterFilters = true)
+                    }
+                    DownloadAction.BOOKMARKED_CHAPTERS -> {
+                        getBookmarkedChaptersByMangaId.await(manga.id)
+                    }
+                    else -> {
+                        getNextChapters.await(manga.id)
+                    }
                 }
                 chapters.filterDownloadable(manga)
             }
