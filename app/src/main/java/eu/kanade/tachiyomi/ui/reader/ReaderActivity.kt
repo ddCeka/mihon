@@ -73,6 +73,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.reader.OrientationSelectDialog
+import eu.kanade.presentation.reader.ReaderChapterSearchDialog
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderNavigationOverlay
 import eu.kanade.presentation.reader.ReaderNavigationOverlayState
@@ -395,6 +396,15 @@ class ReaderActivity : BaseActivity() {
                                 requestStoragePermission.launch(LEGACY_STORAGE_PERMISSION)
                             }
                         },
+                    )
+                }
+                is ReaderViewModel.Dialog.ChapterSearch -> {
+                    val chapters = remember(state.viewerChapters, state.manga) { viewModel.getChapterList() }
+                    ReaderChapterSearchDialog(
+                        chapters = chapters,
+                        currentChapterId = state.currentChapter?.chapter?.id,
+                        onDismissRequest = onDismissRequest,
+                        onSelectChapter = viewModel::selectChapter,
                     )
                 }
                 null -> {}
@@ -726,6 +736,7 @@ class ReaderActivity : BaseActivity() {
             onOpenInWebView = ::openChapterInWebView.takeIf { isHttpSource },
             onOpenInBrowser = ::openChapterInBrowser.takeIf { isHttpSource },
             onShare = ::shareChapter.takeIf { isHttpSource },
+            onClickSearch = viewModel::openChapterSearchDialog,
 
             chapterNavigatorType = if (!verticalNavigator) {
                 if (readingMode == ReadingMode.RIGHT_TO_LEFT) {

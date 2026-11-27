@@ -30,6 +30,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -91,6 +92,8 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.shouldExpandFAB
 import tachiyomi.source.local.isLocal
+import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.time.Instant
 
 @Composable
@@ -306,6 +309,26 @@ private fun MangaScreenSmallImpl(
     }
     val nowState = rememberNow(enabled = hasScheduled)
 
+    var chapterSearchQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    val isSearching = chapterSearchQuery != null
+    val visibleListItems = remember(listItem, chapterSearchQuery) {
+        listItem.filterByChapterQuery(chapterSearchQuery)
+    }
+
+    LaunchedEffect(isSearching) {
+        if (isSearching) {
+            chapterListState.scrollToItem(0)
+        }
+    }
+
+    BackHandler(enabled = isSearching) {
+        if (!chapterSearchQuery.isNullOrEmpty()) {
+            chapterSearchQuery = ""
+        } else {
+            chapterSearchQuery = null
+        }
+    }
+
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
     }
@@ -322,6 +345,8 @@ private fun MangaScreenSmallImpl(
             MangaToolbar(
                 title = state.manga.title,
                 hasFilters = state.filterActive,
+                searchQuery = chapterSearchQuery,
+                onChangeSearchQuery = { chapterSearchQuery = it },
                 navigateUp = navigateUp,
                 onClickFilter = onFilterClicked,
                 onClickShare = onShareClicked,
@@ -399,69 +424,72 @@ private fun MangaScreenSmallImpl(
                     state = chapterListState,
                     contentPadding = PaddingValues(
                         start = contentPadding.calculateStartPadding(layoutDirection),
+                        top = if (isSearching) topPadding else 0.dp,
                         end = contentPadding.calculateEndPadding(layoutDirection),
                         bottom = contentPadding.calculateBottomPadding(),
                     ),
                 ) {
-                    item(
-                        key = MangaScreenItem.INFO_BOX,
-                        contentType = MangaScreenItem.INFO_BOX,
-                    ) {
-                        MangaInfoBox(
-                            isTabletUi = false,
-                            appBarPadding = topPadding,
-                            manga = state.manga,
-                            banner = banner,
-                            onBannerError = { banner = null },
-                            source = remember { state.source },
-                            sourceName = state.sourceName,
-                            isStubSource = remember { state.source is StubSource },
-                            onCoverClick = onCoverClicked,
-                            onDetailsClick = onDetailsClicked,
-                            doSearch = onSearch,
-                            onTitlePlaced = { titleToAppBarDistance = it },
-                            onBannerLoad = { statusBarColor = it },
-                        )
-                    }
+                    if (!isSearching) {
+                        item(
+                            key = MangaScreenItem.INFO_BOX,
+                            contentType = MangaScreenItem.INFO_BOX,
+                        ) {
+                            MangaInfoBox(
+                                isTabletUi = false,
+                                appBarPadding = topPadding,
+                                manga = state.manga,
+                                banner = banner,
+                                onBannerError = { banner = null },
+                                source = remember { state.source },
+                                sourceName = state.sourceName,
+                                isStubSource = remember { state.source is StubSource },
+                                onCoverClick = onCoverClicked,
+                                onDetailsClick = onDetailsClicked,
+                                doSearch = onSearch,
+                                onTitlePlaced = { titleToAppBarDistance = it },
+                                onBannerLoad = { statusBarColor = it },
+                            )
+                        }
 
-                    item(
-                        key = MangaScreenItem.ACTION_ROW,
-                        contentType = MangaScreenItem.ACTION_ROW,
-                    ) {
-                        MangaActionRow(
-                            favorite = state.manga.favorite,
-                            trackingCount = state.trackingCount,
-                            nextUpdate = nextUpdate,
-                            isUserIntervalMode = state.manga.fetchInterval < 0,
-                            onAddToLibraryClicked = onAddToLibraryClicked,
-                            onWebViewClicked = onWebViewClicked,
-                            onWebViewLongClicked = onWebViewLongClicked,
-                            onTrackingClicked = onTrackingClicked,
-                            onEditIntervalClicked = onEditIntervalClicked,
-                            onEditCategory = onEditCategoryClicked,
-                        )
-                    }
+                        item(
+                            key = MangaScreenItem.ACTION_ROW,
+                            contentType = MangaScreenItem.ACTION_ROW,
+                        ) {
+                            MangaActionRow(
+                                favorite = state.manga.favorite,
+                                trackingCount = state.trackingCount,
+                                nextUpdate = nextUpdate,
+                                isUserIntervalMode = state.manga.fetchInterval < 0,
+                                onAddToLibraryClicked = onAddToLibraryClicked,
+                                onWebViewClicked = onWebViewClicked,
+                                onWebViewLongClicked = onWebViewLongClicked,
+                                onTrackingClicked = onTrackingClicked,
+                                onEditIntervalClicked = onEditIntervalClicked,
+                                onEditCategory = onEditCategoryClicked,
+                            )
+                        }
 
-                    item(
-                        key = MangaScreenItem.DETAILS_CARD,
-                        contentType = MangaScreenItem.DETAILS_CARD,
-                    ) {
-                        MangaDetailsCard(manga = state.manga, onClick = onDetailsClicked)
-                    }
+                        item(
+                            key = MangaScreenItem.DETAILS_CARD,
+                            contentType = MangaScreenItem.DETAILS_CARD,
+                        ) {
+                            MangaDetailsCard(manga = state.manga, onClick = onDetailsClicked)
+                        }
 
-                    item(
-                        key = MangaScreenItem.DESCRIPTION_WITH_TAG,
-                        contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
-                    ) {
-                        ExpandableMangaDescription(
-                            defaultExpandState = state.isFromSource,
-                            description = state.manga.description,
-                            tagsProvider = { state.manga.genre },
-                            notes = state.manga.notes,
-                            onTagSearch = onTagSearch,
-                            onCopyTagToClipboard = onCopyTagToClipboard,
-                            onEditNotes = onEditNotesClicked,
-                        )
+                        item(
+                            key = MangaScreenItem.DESCRIPTION_WITH_TAG,
+                            contentType = MangaScreenItem.DESCRIPTION_WITH_TAG,
+                        ) {
+                            ExpandableMangaDescription(
+                                defaultExpandState = state.isFromSource,
+                                description = state.manga.description,
+                                tagsProvider = { state.manga.genre },
+                                notes = state.manga.notes,
+                                onTagSearch = onTagSearch,
+                                onCopyTagToClipboard = onCopyTagToClipboard,
+                                onEditNotes = onEditNotesClicked,
+                            )
+                        }
                     }
 
                     item(
@@ -478,7 +506,7 @@ private fun MangaScreenSmallImpl(
 
                     sharedChapterItems(
                         manga = state.manga,
-                        chapters = listItem,
+                        chapters = visibleListItems,
                         isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
                         chapterSwipeStartAction = chapterSwipeStartAction,
                         chapterSwipeEndAction = chapterSwipeEndAction,
@@ -581,6 +609,20 @@ fun MangaScreenLargeImpl(
         if (isTransparent) 1f - bannerVisibility * (1f - scrolled / solidToolbarDistance) else 1f
     }
 
+    var chapterSearchQuery by rememberSaveable { mutableStateOf<String?>(null) }
+    val isSearching = chapterSearchQuery != null
+    val visibleListItems = remember(listItem, chapterSearchQuery) {
+        listItem.filterByChapterQuery(chapterSearchQuery)
+    }
+
+    BackHandler(enabled = isSearching) {
+        if (!chapterSearchQuery.isNullOrEmpty()) {
+            chapterSearchQuery = ""
+        } else {
+            chapterSearchQuery = null
+        }
+    }
+
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
     }
@@ -591,6 +633,8 @@ fun MangaScreenLargeImpl(
                 modifier = Modifier.onSizeChanged { topBarHeight = it.height },
                 title = state.manga.title,
                 hasFilters = state.filterActive,
+                searchQuery = chapterSearchQuery,
+                onChangeSearchQuery = { chapterSearchQuery = it },
                 navigateUp = navigateUp,
                 onClickFilter = onFilterButtonClicked,
                 onClickShare = onShareClicked,
@@ -746,7 +790,7 @@ fun MangaScreenLargeImpl(
 
                             sharedChapterItems(
                                 manga = state.manga,
-                                chapters = listItem,
+                                chapters = visibleListItems,
                                 isAnyChapterSelected = state.selectedChapters.isNotEmpty(),
                                 chapterSwipeStartAction = chapterSwipeStartAction,
                                 chapterSwipeEndAction = chapterSwipeEndAction,
@@ -940,5 +984,27 @@ private fun onChapterItemClick(
         isAnyChapterSelected -> onToggleSelection(true)
         chapterItem.isReadableAt() -> onChapterClicked(chapterItem.chapter)
         else -> onChapterInfoClicked(chapterItem)
+    }
+}
+
+private fun List<ChapterList>.filterByChapterQuery(query: String?): List<ChapterList> {
+    val trimmedQuery = query?.trim()
+    if (trimmedQuery.isNullOrEmpty()) return this
+
+    val targetNumber = trimmedQuery.toDoubleOrNull()
+    val isExactMatch = '.' in trimmedQuery
+
+    return filter { item ->
+        if (item !is ChapterList.Item) return@filter false
+        val chapterNumber = item.chapter.number?.value
+        if (targetNumber != null && chapterNumber != null) {
+            if (isExactMatch) {
+                abs(chapterNumber - targetNumber) < 0.0001
+            } else {
+                floor(chapterNumber) == targetNumber
+            }
+        } else {
+            item.chapter.name.contains(trimmedQuery, ignoreCase = true)
+        }
     }
 }
