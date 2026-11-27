@@ -59,6 +59,7 @@ and this repository don't fucking care for [Semantic Versioning](https://semver.
 - Add onboarding permissions request on permissions step
 
 ### Changed
+- Change default reading mode to Vertical
 - Sort pages before writing CBZ files
 - Refactor floating bottom navigation
 - Change Downloaded only and Incognito mode banner to clickable
