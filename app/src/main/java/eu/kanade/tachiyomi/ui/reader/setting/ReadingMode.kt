@@ -95,7 +95,7 @@ enum class ReadingMode(
                     val heuristicFlag = manga?.defaultReaderType(manga.mangaType(sourceName = sourceName))
                     fromPreference(heuristicFlag).takeIf { it != DEFAULT && it != AUTO }
                         ?: fromPreference(default).takeIf { it != AUTO }
-                        ?: RIGHT_TO_LEFT
+                        ?: VERTICAL
                 }
             }
         }
