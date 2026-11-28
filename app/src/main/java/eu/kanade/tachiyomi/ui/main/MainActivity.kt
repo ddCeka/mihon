@@ -99,6 +99,7 @@ import mihon.core.navigation.AssistContentManager
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.DeepLinkRoute
 import mihon.core.navigation.ExtensionStoresRoute
+import mihon.core.navigation.FailedUpdatesRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalAssistContentManager
@@ -530,6 +531,13 @@ class MainActivity : BaseActivity() {
             Constants.SHORTCUT_DOWNLOADS -> {
                 navigator.popToRoot()
                 TabEvent.More(toDownloads = true)
+            }
+            Constants.SHORTCUT_FAILED_UPDATES -> {
+                if (navigator.current !is FailedUpdatesRoute) {
+                    navigator.popToRoot()
+                    navigator.push(FailedUpdatesRoute)
+                }
+                TabEvent.More(toDownloads = false)
             }
             Intent.ACTION_APPLICATION_PREFERENCES -> {
                 navigator.popToRoot()
