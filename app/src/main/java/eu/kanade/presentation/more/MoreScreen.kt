@@ -15,6 +15,7 @@ import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.Storage
+import mihon.icons.materialsymbols.roundedfilled.Warning
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -24,11 +25,13 @@ import tachiyomi.presentation.core.i18n.stringResource
 @Composable
 fun MoreScreen(
     downloadQueueStateProvider: () -> DownloadQueueState,
+    failedUpdatesCountProvider: () -> Long,
     downloadedOnly: Boolean,
     onDownloadedOnlyChange: (Boolean) -> Unit,
     incognitoMode: Boolean,
     onIncognitoModeChange: (Boolean) -> Unit,
     onClickDownloadQueue: () -> Unit,
+    onClickFailedUpdates: () -> Unit,
     onClickCategories: () -> Unit,
     onClickDataAndStorage: () -> Unit,
     onClickSettings: () -> Unit,
@@ -89,6 +92,23 @@ fun MoreScreen(
                     },
                     icon = MaterialSymbols.Rounded.Download,
                     onPreferenceClick = onClickDownloadQueue,
+                )
+            }
+            item {
+                val failedUpdatesCount = failedUpdatesCountProvider()
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.label_failed_updates),
+                    subtitle = if (failedUpdatesCount > 0) {
+                        pluralStringResource(
+                            MR.plurals.notification_update_error,
+                            count = failedUpdatesCount.toInt(),
+                            failedUpdatesCount.toInt(),
+                        )
+                    } else {
+                        null
+                    },
+                    icon = MaterialSymbols.RoundedFilled.Warning,
+                    onPreferenceClick = onClickFailedUpdates,
                 )
             }
             item {
