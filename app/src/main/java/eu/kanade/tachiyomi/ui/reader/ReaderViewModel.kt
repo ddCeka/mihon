@@ -190,6 +190,12 @@ class ReaderViewModel(
             field = value
         }
 
+    private var chapterPageOffset = savedState.get<Int>("page_offset") ?: 0
+        set(value) {
+            savedState["page_offset"] = value
+            field = value
+        }
+
     /**
      * The chapter loader for the loaded manga. It'll be null until [manga] is set.
      */
@@ -312,8 +318,10 @@ class ReaderViewModel(
                 if (chapterPageIndex >= 0) {
                     // Restore from SavedState
                     currentChapter.requestedPage = chapterPageIndex
+                    currentChapter.requestedPageOffset = chapterPageOffset
                 } else if (!currentChapter.chapter.read || libraryPreferences.resumeLastSeenPage.get()) {
                     currentChapter.requestedPage = currentChapter.chapter.lastPageRead
+                    currentChapter.requestedPageOffset = currentChapter.chapter.lastPageReadOffset
                 }
                 chapterId = currentChapter.chapter.id
             }
@@ -567,7 +575,7 @@ class ReaderViewModel(
      * read, update tracking services, enqueue downloaded chapter deletion, and updating the active chapter if this
      * [page]'s chapter is different from the currently active.
      */
-    fun onPageSelected(page: ReaderPage) {
+    fun onPageSelected(page: ReaderPage, pageOffset: Int = 0) {
         // InsertPage doesn't change page progress
         if (page is InsertPage) {
             return
@@ -577,7 +585,7 @@ class ReaderViewModel(
         val pages = selectedChapter.pages ?: return
 
         // Save last page read and mark as read if needed
-        updateChapterProgress(selectedChapter, page)
+        updateChapterProgress(selectedChapter, page, pageOffset)
 
         if (selectedChapter != getCurrentChapter()) {
             logcat { "Setting ${selectedChapter.chapter.url} as active" }
@@ -590,6 +598,11 @@ class ReaderViewModel(
         }
 
         eventChannel.trySend(Event.PageChanged)
+    }
+
+    fun onPageScrolled(page: ReaderPage, pageOffset: Int) {
+        if (page is InsertPage) return
+        updateChapterProgress(page.chapter, page, pageOffset)
     }
 
     private fun downloadNextChapters() {
@@ -677,21 +690,30 @@ class ReaderViewModel(
      * Completing a chapter is saved right away. Other page changes are saved once the reader settles on a page, or
      * when [saveChapterProgress] is called, so flipping through pages doesn't write to the database on every page.
      */
-    private fun updateChapterProgress(readerChapter: ReaderChapter, page: Page) {
+    private fun updateChapterProgress(readerChapter: ReaderChapter, page: Page, pageOffset: Int = 0) {
         val pageIndex = page.index
 
         mutableState.update {
             it.copy(currentPage = pageIndex + 1)
         }
         readerChapter.requestedPage = pageIndex
+        val normalizedPageOffset = pageOffset.coerceIn(0, 1000)
+        readerChapter.requestedPageOffset = normalizedPageOffset
         chapterPageIndex = pageIndex
+        chapterPageOffset = normalizedPageOffset
 
         if (incognitoMode || page.status is Page.State.Error) return
 
         val read = readerChapter.chapter.read || readerChapter.pages?.lastIndex == pageIndex
         // A page change in another chapter would replace that chapter's pending save
         if (pendingProgressChapter != readerChapter) saveChapterProgress()
-        readerChapter.update { it.copy(lastPageRead = pageIndex, read = read) }
+        readerChapter.update {
+            it.copy(
+                lastPageRead = pageIndex,
+                lastPageReadOffset = normalizedPageOffset,
+                read = read,
+            )
+        }
         pendingProgressSave?.cancel()
 
         if (readerChapter.pages?.lastIndex == pageIndex) {
@@ -729,6 +751,7 @@ class ReaderViewModel(
                     ChapterUpdate(chapter.id) {
                         read = chapter.read
                         lastPageRead = chapter.lastPageRead
+                        lastPageReadOffset = chapter.lastPageReadOffset
                     },
                 )
             }
@@ -887,6 +910,7 @@ class ReaderViewModel(
                 // Save current page
                 val currChapter = currChapters.currChapter
                 currChapter.requestedPage = currChapter.chapter.lastPageRead
+                currChapter.requestedPageOffset = currChapter.chapter.lastPageReadOffset
 
                 mutableState.update { it.copy(manga = updatedManga) }
                 eventChannel.send(Event.ReloadViewerChapters)
@@ -923,6 +947,7 @@ class ReaderViewModel(
                 // Save current page
                 val currChapter = currChapters.currChapter
                 currChapter.requestedPage = currChapter.chapter.lastPageRead
+                currChapter.requestedPageOffset = currChapter.chapter.lastPageReadOffset
 
                 mutableState.update { it.copy(manga = updatedManga) }
                 eventChannel.send(Event.SetOrientation(getMangaOrientation()))
@@ -1018,10 +1043,13 @@ class ReaderViewModel(
     fun selectChapter(chapter: ReaderChapter) {
         if (chapter.chapter.id == getCurrentChapter()?.chapter?.id) return
         chapterPageIndex = -1
-        chapter.requestedPage = if (!chapter.chapter.read || libraryPreferences.resumeLastSeenPage.get()) {
-            chapter.chapter.lastPageRead
+        chapterPageOffset = 0
+        if (!chapter.chapter.read || libraryPreferences.resumeLastSeenPage.get()) {
+            chapter.requestedPage = chapter.chapter.lastPageRead
+            chapter.requestedPageOffset = chapter.chapter.lastPageReadOffset
         } else {
-            0
+            chapter.requestedPage = 0
+            chapter.requestedPageOffset = 0
         }
         loadNewChapter(chapter)
     }
