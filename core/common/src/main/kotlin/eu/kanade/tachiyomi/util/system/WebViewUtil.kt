@@ -24,36 +24,30 @@ object WebViewUtil {
     const val MINIMUM_WEBVIEW_VERSION = 118
 
     /**
-     * Uses the WebView's user agent string to create something similar to what Chrome on Android
-     * would return.
+     * Converts the WebView user agent into a standard Chrome on Android user agent.
      *
-     * Example of WebView user agent string:
-     *   Mozilla/5.0 (Linux; Android 13; Pixel 7 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/116.0.0.0 Mobile Safari/537.36
-     *
-     * Example of Chrome on Android:
-     *   Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.3
+     * WebView: Mozilla/5.0 (Linux; Android 13; Pixel 7 Build/TQ3A.230901.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/116.0.0.0 Mobile Safari/537.36
+     * Chrome:  Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.36
      */
     fun getInferredUserAgent(context: Context): String {
-        return WebView(context)
-            .getDefaultUserAgentString()
-            .replace("; Android .*?\\)".toRegex(), "; Android 10; K)")
-            .replace("Version/.* Chrome/".toRegex(), "Chrome/")
+        return WebSettings.getDefaultUserAgent(context)
+            .replace(ANDROID_VERSION_REGEX, "; Android 10; K)")
+            .replace(WEBVIEW_VERSION_REGEX, "Chrome/")
     }
 
     fun getVersion(context: Context): String {
         val webView = WebView.getCurrentWebViewPackage() ?: return "how did you get here?"
         val pm = context.packageManager
-        val label = webView.applicationInfo!!.loadLabel(pm)
-        val version = webView.versionName
-        return "$label $version"
+        val label = webView.applicationInfo?.loadLabel(pm) ?: webView.packageName
+        val version = webView.versionName.orEmpty()
+        return "$label $version".trim()
     }
 
     fun supportsWebView(context: Context): Boolean {
         try {
-            // May throw android.webkit.WebViewFactory$MissingWebViewPackageException if WebView
-            // is not installed
+            // Throws MissingWebViewPackageException if WebView is not installed
             CookieManager.getInstance()
-        } catch (e: Throwable) {
+        } catch (e: Exception) {
             logcat(LogPriority.ERROR, e)
             return false
         }
@@ -79,8 +73,12 @@ fun WebView.isOutdated(): Boolean {
     return getWebViewMajorVersion() < WebViewUtil.MINIMUM_WEBVIEW_VERSION
 }
 
-suspend fun WebView.getHtml(): String = suspendCancellableCoroutine {
-    evaluateJavascript("document.documentElement.outerHTML") { html -> it.resume(html) }
+suspend fun WebView.getHtml(): String = suspendCancellableCoroutine { continuation ->
+    evaluateJavascript("document.documentElement.outerHTML") { html ->
+        if (continuation.isActive) {
+            continuation.resume(html.orEmpty())
+        }
+    }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -91,23 +89,18 @@ fun WebView.setDefaultSettings() {
         useWideViewPort = true
         loadWithOverviewMode = true
         cacheMode = WebSettings.LOAD_DEFAULT
-
-        // Handle popups properly
         setSupportMultipleWindows(true)
-
-        // Allow zooming
         setSupportZoom(true)
         builtInZoomControls = true
         displayZoomControls = false
     }
 
-    CookieManager.getInstance().acceptThirdPartyCookies(this)
+    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
 }
 
 /**
- * Sets the user agent along with the matching user agent metadata, which Chromium uses to populate
- * the `Sec-CH-UA` client hints. Without this the hints keep advertising the real WebView brand and
- * version, contradicting the spoofed user agent.
+ * Sets the user agent along with matching user agent metadata so Chromium populates
+ * `Sec-CH-UA` client hints consistently instead of advertising the real WebView brand/version.
  */
 fun WebView.setUserAgent(userAgent: String) {
     settings.userAgentString = userAgent
@@ -148,24 +141,26 @@ fun WebView.setUserAgent(userAgent: String) {
 
 fun Headers.toWebViewHeaders(): Map<String, String> {
     return this
-        // Keeping unsafe header makes webview throw [net::ERR_INVALID_ARGUMENT]
-        .filter { (name, value) ->
-            isRequestHeaderSafe(name, value)
-        }
+        // Unsafe headers cause WebView to fail with net::ERR_INVALID_ARGUMENT
+        .filter { (name, value) -> isRequestHeaderSafe(name, value) }
         .groupBy(keySelector = { (name, _) -> name }) { (_, value) -> value }
-        .mapValues { it.value.getOrNull(0).orEmpty() }
+        .mapValues { (name, values) ->
+            val separator = if (name.equals("cookie", ignoreCase = true)) "; " else ", "
+            values.joinToString(separator)
+        }
 }
 
 // Based on [IsRequestHeaderSafe] in
 // https://source.chromium.org/chromium/chromium/src/+/main:services/network/public/cpp/header_util.cc
-private fun isRequestHeaderSafe(_name: String, _value: String): Boolean {
-    val name = _name.lowercase(Locale.ENGLISH)
-    val value = _value.lowercase(Locale.ENGLISH)
-    if (name in unsafeHeaderNames || name.startsWith("proxy-")) return false
-    if (name == "connection" && value == "upgrade") return false
+private fun isRequestHeaderSafe(name: String, value: String): Boolean {
+    val lowerName = name.lowercase(Locale.ENGLISH)
+    val lowerValue = value.lowercase(Locale.ENGLISH)
+    if (lowerName in unsafeHeaderNames || lowerName.startsWith("proxy-")) return false
+    if (lowerName == "connection" && lowerValue == "upgrade") return false
     return true
 }
-private val unsafeHeaderNames = listOf(
+
+private val unsafeHeaderNames = setOf(
     "content-length", "host", "trailer", "te", "upgrade", "cookie2", "keep-alive", "transfer-encoding", "set-cookie",
     // Renderer is killed if it doesn't match the request initiator
     "origin",
@@ -174,27 +169,21 @@ private val unsafeHeaderNames = listOf(
 private const val WEBVIEW_BRAND = "Android WebView"
 private const val CHROMIUM_BRAND = "Chromium"
 private const val CHROME_BRAND = "Google Chrome"
+private val ANDROID_VERSION_REGEX = "; Android .*?\\)".toRegex()
+private val WEBVIEW_VERSION_REGEX = "Version/.* Chrome/".toRegex()
 private val CHROME_VERSION_REGEX = """Chrome/(\d+)(\.[\d.]+)?""".toRegex()
+private val MAJOR_VERSION_REGEX = """.*Chrome/(\d+)\..*""".toRegex()
 
 private fun WebView.getWebViewMajorVersion(): Int {
-    val uaRegexMatch = """.*Chrome/(\d+)\..*""".toRegex().matchEntire(getDefaultUserAgentString())
-    return if (uaRegexMatch != null && uaRegexMatch.groupValues.size > 1) {
-        uaRegexMatch.groupValues[1].toInt()
-    } else {
-        0
-    }
+    val uaRegexMatch = MAJOR_VERSION_REGEX.matchEntire(getDefaultUserAgentString())
+    return uaRegexMatch?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
 }
 
 // Based on https://stackoverflow.com/a/29218966
 private fun WebView.getDefaultUserAgentString(): String {
     val originalUA: String = settings.userAgentString
-
-    // Next call to getUserAgentString() will get us the default
     settings.userAgentString = null
     val defaultUserAgentString = settings.userAgentString
-
-    // Revert to original UA string
     settings.userAgentString = originalUA
-
     return defaultUserAgentString
 }
