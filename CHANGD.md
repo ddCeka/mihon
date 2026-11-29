@@ -16,6 +16,7 @@ and this repository don't fucking care for [Semantic Versioning](https://semver.
 - `Other` - for technical stuff.
 
 ### Added
+- Add a scrollbar to the download queue
 - Add failed updates screen
 - Add chapter search to MangaScreen and Reader
 - Add automatic webtoon detection
