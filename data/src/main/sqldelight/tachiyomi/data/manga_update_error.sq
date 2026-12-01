@@ -41,6 +41,12 @@ FROM manga_update_error
 JOIN manga ON manga_update_error.manga_id = manga.id
 WHERE manga.user_favorite_at IS NOT NULL;
 
+getAllMangaIds:
+SELECT manga_update_error.manga_id
+FROM manga_update_error
+JOIN manga ON manga_update_error.manga_id = manga.id
+WHERE manga.user_favorite_at IS NOT NULL;
+
 insert:
 INSERT INTO manga_update_error(manga_id, error_message, timestamp)
 SELECT id, :errorMessage, :timestamp

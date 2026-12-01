@@ -75,6 +75,7 @@ import tachiyomi.domain.source.model.legacyLang
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
+import tachiyomi.domain.updates.interactor.GetMangaUpdateErrors
 import tachiyomi.source.local.isLocal
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
@@ -95,6 +96,7 @@ class LibraryViewModel(
     private val setMangaCategories: SetMangaCategories,
     private val preferences: BasePreferences,
     private val libraryPreferences: LibraryPreferences,
+    private val getMangaUpdateErrors: GetMangaUpdateErrors,
     private val coverCache: CoverCache,
     private val sourceManager: SourceManager,
     private val downloadManager: DownloadManager,
@@ -161,11 +163,22 @@ class LibraryViewModel(
         searchQuery.debounce(0.25.seconds),
         categoryPreferences,
         getFavoritesFlow(),
-        combine(tracks, getTrackingFiltersFlow(), ::Pair),
+        combine(
+            tracks,
+            getTrackingFiltersFlow(),
+            getMangaUpdateErrors.subscribeMangaIds().distinctUntilChanged(),
+        ) { tracksMap, filters, errorIds ->
+            Triple(tracksMap, filters, errorIds)
+        },
         getLibraryItemPreferencesFlow(),
-    ) { searchQuery, categoryPreferences, favorites, (tracksMap, trackingFilters), itemPreferences ->
+    ) { searchQuery, categoryPreferences, favorites, (tracksMap, trackingFilters, errorIds), itemPreferences ->
         val showSystemCategory = favorites.any { it.libraryManga.categories.contains(0) }
-        val filteredFavorites = favorites
+        val markedFavorites = if (errorIds.isEmpty()) {
+            favorites
+        } else {
+            favorites.map { item -> item.copy(hasUpdateError = item.id in errorIds) }
+        }
+        val filteredFavorites = markedFavorites
             .applyFilters(tracksMap, trackingFilters, itemPreferences)
             .let { libraryItems ->
                 if (searchQuery.isNullOrEmpty()) {
@@ -184,6 +197,7 @@ class LibraryViewModel(
             favorites = filteredFavorites,
             tracksMap = tracksMap,
             loggedInTrackerIds = trackingFilters.keys,
+            updateErrorIds = errorIds,
         )
     }
         .distinctUntilChanged()
@@ -200,6 +214,7 @@ class LibraryViewModel(
                         data.favoritesById,
                         data.tracksMap,
                         data.loggedInTrackerIds,
+                        data.updateErrorIds,
                     ),
             )
         }
@@ -335,6 +350,7 @@ class LibraryViewModel(
         favoritesById: Map<Long, LibraryItem>,
         trackMap: Map<Long, List<Track>>,
         loggedInTrackerIds: Set<Long>,
+        errorIds: Set<Long>,
     ): Map<Category, List</* LibraryItem */ Long>> {
         // The collator already ignores case, and lowercasing on every comparison is slow on large libraries
         val sortAlphabetically: (LibraryItem, LibraryItem) -> Int = { manga1, manga2 ->
@@ -395,6 +411,11 @@ class LibraryViewModel(
                     val item1Score = trackerScores[manga1.id] ?: defaultTrackerScoreSortValue
                     val item2Score = trackerScores[manga2.id] ?: defaultTrackerScoreSortValue
                     item1Score.compareTo(item2Score)
+                }
+                LibrarySort.Type.UpdateError -> {
+                    val first = if (manga1.id in errorIds) 1 else 0
+                    val second = if (manga2.id in errorIds) 1 else 0
+                    first.compareTo(second)
                 }
                 LibrarySort.Type.Random -> {
                     error("Why Are We Still Here? Just To Suffer?")
@@ -847,6 +868,7 @@ class LibraryViewModel(
         val favorites: List<LibraryItem> = emptyList(),
         val tracksMap: Map</* Manga */ Long, List<Track>> = emptyMap(),
         val loggedInTrackerIds: Set<Long> = emptySet(),
+        val updateErrorIds: Set<Long> = emptySet(),
     ) {
         val favoritesById by lazy { favorites.associateBy { it.id } }
     }
