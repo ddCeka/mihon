@@ -14,6 +14,10 @@ class GetMangaUpdateErrors(
         return repository.subscribeCount()
     }
 
+    fun subscribeMangaIds(): Flow<Set<Long>> {
+        return repository.subscribeMangaIds()
+    }
+
     fun subscribeWithManga(): Flow<List<MangaUpdateErrorWithManga>> {
         return repository.subscribeWithManga()
     }

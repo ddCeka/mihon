@@ -8,6 +8,8 @@ interface MangaUpdateErrorRepository {
 
     fun subscribeCount(): Flow<Long>
 
+    fun subscribeMangaIds(): Flow<Set<Long>>
+
     fun subscribeWithManga(): Flow<List<MangaUpdateErrorWithManga>>
 
     suspend fun insert(mangaId: Long, errorMessage: String?, timestamp: Instant)

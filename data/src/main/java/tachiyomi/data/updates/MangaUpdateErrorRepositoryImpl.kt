@@ -6,6 +6,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
 import tachiyomi.data.Database
@@ -35,6 +36,13 @@ class MangaUpdateErrorRepositoryImpl(
         return database.manga_update_errorQueries
             .getCount()
             .subscribeToOne()
+    }
+
+    override fun subscribeMangaIds(): Flow<Set<Long>> {
+        return database.manga_update_errorQueries
+            .getAllMangaIds()
+            .subscribeToList()
+            .map { it.toSet() }
     }
 
     override fun subscribeWithManga(): Flow<List<MangaUpdateErrorWithManga>> {
