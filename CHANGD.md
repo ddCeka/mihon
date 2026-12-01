@@ -82,6 +82,7 @@ and this repository don't fucking care for [Semantic Versioning](https://semver.
 - Update workflows
 
 ### Improved
+- Improve WebView user agent lookup and header handling
 - Improve reading position to also save for long-strip
 - Improve performance by reducing unnecessary media scanning
 
