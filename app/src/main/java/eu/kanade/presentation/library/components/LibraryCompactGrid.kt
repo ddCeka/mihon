@@ -21,6 +21,7 @@ internal fun LibraryCompactGrid(
     onClickContinueReading: ((LibraryManga) -> Unit)?,
     searchQuery: String?,
     onGlobalSearchClicked: () -> Unit,
+    showUpdateErrors: Boolean,
 ) {
     LazyLibraryGrid(
         modifier = Modifier.fillMaxSize(),
@@ -56,14 +57,10 @@ internal fun LibraryCompactGrid(
                 },
                 coverBadgeEnd = {
                     SourceIconBadge(sourceId = libraryItem.badges.sourceId)
-                    if (libraryItem.badges.showContentRating) {
-                        ContentRatingBadge(contentRating = manga.contentRating)
-                    } else {
-                        LanguageBadge(
-                            isLocal = libraryItem.badges.isLocal,
-                            language = libraryItem.badges.language,
-                        )
-                    }
+                    LibraryEndBadges(
+                        item = libraryItem,
+                        showUpdateErrors = showUpdateErrors,
+                    )
                 },
                 onLongClick = { onLongClick(libraryItem.libraryManga) },
                 onClick = { onClick(libraryItem.libraryManga) },

@@ -20,8 +20,10 @@ import eu.kanade.presentation.manga.components.symbolRes
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.coil.InstalledSourceIcon
+import eu.kanade.tachiyomi.ui.library.LibraryItem
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Folder
+import mihon.icons.materialsymbols.roundedfilled.Warning
 import tachiyomi.domain.manga.model.ContentRating
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.i18n.stringResource
@@ -60,6 +62,28 @@ internal fun SourceIconBadge(sourceId: Long?) {
             .padding(1.dp)
             .size(iconSize),
     )
+}
+
+@Composable
+internal fun LibraryEndBadges(
+    item: LibraryItem,
+    showUpdateErrors: Boolean,
+) {
+    if (showUpdateErrors && item.hasUpdateError) {
+        Badge(
+            imageVector = MaterialSymbols.RoundedFilled.Warning,
+            color = MaterialTheme.colorScheme.error,
+            iconColor = MaterialTheme.colorScheme.onError,
+        )
+    }
+    if (item.badges.showContentRating) {
+        ContentRatingBadge(contentRating = item.libraryManga.manga.contentRating)
+    } else {
+        LanguageBadge(
+            isLocal = item.badges.isLocal,
+            language = item.badges.language,
+        )
+    }
 }
 
 @Composable
