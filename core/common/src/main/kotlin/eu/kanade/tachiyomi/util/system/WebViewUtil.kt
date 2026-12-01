@@ -48,18 +48,17 @@ object WebViewUtil {
      *   Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/116.0.0.0 Mobile Safari/537.3
      */
     fun getInferredUserAgent(context: Context): String {
-        return WebView(context)
-            .getDefaultUserAgentString()
-            .replace("; Android .*?\\)".toRegex(), "; Android 10; K)")
-            .replace("Version/.* Chrome/".toRegex(), "Chrome/")
+        return WebSettings.getDefaultUserAgent(context)
+            .replace(ANDROID_VERSION_REGEX, "; Android 10; K)")
+            .replace(WEBVIEW_VERSION_REGEX, "Chrome/")
     }
 
     fun getVersion(context: Context): String {
         val webView = WebView.getCurrentWebViewPackage() ?: return "how did you get here?"
         val pm = context.packageManager
-        val label = webView.applicationInfo!!.loadLabel(pm)
-        val version = webView.versionName
-        return "$label $version"
+        val label = webView.applicationInfo?.loadLabel(pm) ?: webView.packageName
+        val version = webView.versionName.orEmpty()
+        return "$label $version".trim()
     }
 
     fun supportsWebView(context: Context): Boolean {
@@ -93,8 +92,12 @@ fun WebView.isOutdated(): Boolean {
     return getWebViewMajorVersion() < WebViewUtil.MINIMUM_WEBVIEW_VERSION
 }
 
-suspend fun WebView.getHtml(): String = suspendCancellableCoroutine {
-    evaluateJavascript("document.documentElement.outerHTML") { html -> it.resume(html) }
+suspend fun WebView.getHtml(): String = suspendCancellableCoroutine { continuation ->
+    evaluateJavascript("document.documentElement.outerHTML") { html ->
+        if (continuation.isActive) {
+            continuation.resume(html.orEmpty())
+        }
+    }
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -151,7 +154,7 @@ fun WebView.setUserAgent(userAgent: String) {
                 .setFullVersion(hintFullVersion)
                 .build(),
         )
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         logcat(LogPriority.ERROR, e) { "Failed to set user agent metadata" }
     }
 }
@@ -159,23 +162,25 @@ fun WebView.setUserAgent(userAgent: String) {
 fun Headers.toWebViewHeaders(): Map<String, String> {
     return this
         // Keeping unsafe header makes webview throw [net::ERR_INVALID_ARGUMENT]
-        .filter { (name, value) ->
-            isRequestHeaderSafe(name, value)
-        }
+        .filter { (name, value) -> isRequestHeaderSafe(name, value) }
         .groupBy(keySelector = { (name, _) -> name }) { (_, value) -> value }
-        .mapValues { it.value.getOrNull(0).orEmpty() }
+        .mapValues { (name, values) ->
+            val separator = if (name.equals("cookie", ignoreCase = true)) "; " else ", "
+            values.joinToString(separator)
+        }
 }
 
 // Based on [IsRequestHeaderSafe] in
 // https://source.chromium.org/chromium/chromium/src/+/main:services/network/public/cpp/header_util.cc
-private fun isRequestHeaderSafe(_name: String, _value: String): Boolean {
-    val name = _name.lowercase(Locale.ENGLISH)
-    val value = _value.lowercase(Locale.ENGLISH)
-    if (name in unsafeHeaderNames || name.startsWith("proxy-")) return false
-    if (name == "connection" && value == "upgrade") return false
+private fun isRequestHeaderSafe(name: String, value: String): Boolean {
+    val lowerName = name.lowercase(Locale.ENGLISH)
+    val lowerValue = value.lowercase(Locale.ENGLISH)
+    if (lowerName in unsafeHeaderNames || lowerName.startsWith("proxy-")) return false
+    if (lowerName == "connection" && lowerValue == "upgrade") return false
     return true
 }
-private val unsafeHeaderNames = listOf(
+
+private val unsafeHeaderNames = setOf(
     "content-length", "host", "trailer", "te", "upgrade", "cookie2", "keep-alive", "transfer-encoding", "set-cookie",
     // Renderer is killed if it doesn't match the request initiator
     "origin",
@@ -209,27 +214,11 @@ private val BRAND_ORDERS = listOf(
     intArrayOf(2, 0, 1),
     intArrayOf(2, 1, 0),
 )
+private val ANDROID_VERSION_REGEX = "; Android .*?\\)".toRegex()
+private val WEBVIEW_VERSION_REGEX = "Version/.* Chrome/".toRegex()
 private val CHROME_VERSION_REGEX = """Chrome/(\d+)(\.[\d.]+)?""".toRegex()
 
 private fun WebView.getWebViewMajorVersion(): Int {
-    val uaRegexMatch = """.*Chrome/(\d+)\..*""".toRegex().matchEntire(getDefaultUserAgentString())
-    return if (uaRegexMatch != null && uaRegexMatch.groupValues.size > 1) {
-        uaRegexMatch.groupValues[1].toInt()
-    } else {
-        0
-    }
-}
-
-// Based on https://stackoverflow.com/a/29218966
-private fun WebView.getDefaultUserAgentString(): String {
-    val originalUA: String = settings.userAgentString
-
-    // Next call to getUserAgentString() will get us the default
-    settings.userAgentString = null
-    val defaultUserAgentString = settings.userAgentString
-
-    // Revert to original UA string
-    settings.userAgentString = originalUA
-
-    return defaultUserAgentString
+    val ua = WebSettings.getDefaultUserAgent(context)
+    return CHROME_VERSION_REGEX.find(ua)?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 0
 }
