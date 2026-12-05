@@ -86,6 +86,7 @@ and this repository don't fucking care for [Semantic Versioning](https://semver.
 - Update workflows
 
 ### Improved
+- Improve backup duplicated files handling
 - Improve null safety and header handling in WebViewUtil
 - Improve reading position to also save for long-strip
 - Improve performance by reducing unnecessary media scanning
