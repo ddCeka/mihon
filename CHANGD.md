@@ -87,6 +87,7 @@ and this repository don't fucking care for [Semantic Versioning](https://semver.
 - Update workflows
 
 ### Improved
+- Improve automatic webtoon detection
 - Improve backup duplicated files handling
 - Improve null safety and header handling in WebViewUtil
 - Improve reading position to also save for long-strip
