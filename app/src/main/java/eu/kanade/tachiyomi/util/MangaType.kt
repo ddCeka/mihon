@@ -9,24 +9,19 @@ import tachiyomi.domain.manga.model.Manga
 fun Manga.mangaType(sourceName: String?): MangaType {
     val currentTags = genre.orEmpty()
     return when {
-        currentTags.any { tag -> isWebtoonTag(tag) } || sourceName?.let { isWebtoonSource(it) } == true -> {
-            MangaType.TYPE_WEBTOON
-        }
-        currentTags.any { tag -> isManhwaTag(tag) } || sourceName?.let { isManhwaSource(it) } == true -> {
-            MangaType.TYPE_MANHWA
-        }
-        currentTags.any { tag -> isManhuaTag(tag) } || sourceName?.let { isManhuaSource(it) } == true -> {
-            MangaType.TYPE_MANHUA
-        }
-        currentTags.any { tag -> isComicTag(tag) } || sourceName?.let { isComicSource(it) } == true -> {
-            MangaType.TYPE_COMIC
-        }
-        currentTags.any { tag -> isMangaTag(tag) } -> {
-            MangaType.TYPE_MANGA
-        }
-        else -> {
-            MangaType.TYPE_MANGA
-        }
+        currentTags.any { tag -> isWebtoonTag(tag) } -> MangaType.TYPE_WEBTOON
+        currentTags.any { tag -> isManhwaTag(tag) } -> MangaType.TYPE_MANHWA
+        currentTags.any { tag -> isManhuaTag(tag) } -> MangaType.TYPE_MANHUA
+        currentTags.any { tag -> isComicTag(tag) } -> MangaType.TYPE_COMIC
+        currentTags.any { tag -> isMangaTag(tag) } -> MangaType.TYPE_MANGA
+
+        sourceName?.let { isWebtoonSource(it) } == true -> MangaType.TYPE_WEBTOON
+        sourceName?.let { isManhwaSource(it) } == true -> MangaType.TYPE_MANHWA
+        sourceName?.let { isManhuaSource(it) } == true -> MangaType.TYPE_MANHUA
+        sourceName?.let { isComicSource(it) } == true -> MangaType.TYPE_COMIC
+        sourceName?.let { isMangaSource(it) } == true -> MangaType.TYPE_MANGA
+
+        else -> MangaType.TYPE_MANGA
     }
 }
 
@@ -66,72 +61,570 @@ private fun isWebtoonTag(tag: String): Boolean {
         tag.contains("webtoon", true)
 }
 
+private fun isMangaSource(sourceName: String): Boolean {
+    return MANGA_SOURCES.any { sourceName.contains(it, ignoreCase = true) }
+}
+
 private fun isManhwaSource(sourceName: String): Boolean {
-    return sourceName.contains("hiperdex", true) ||
-        sourceName.contains("hmanhwa", true) ||
-        sourceName.contains("instamanhwa", true) ||
-        sourceName.contains("manhwa18", true) ||
-        sourceName.contains("manhwa68", true) ||
-        sourceName.contains("manhwa365", true) ||
-        sourceName.contains("manhwahentaime", true) ||
-        sourceName.contains("manhwamanga", true) ||
-        sourceName.contains("manhwatop", true) ||
-        sourceName.contains("manhwa club", true) ||
-        sourceName.contains("manytoon", true) ||
-        sourceName.contains("manwha", true) ||
-        sourceName.contains("readmanhwa", true) ||
-        sourceName.contains("skymanga", true) ||
-        sourceName.contains("toonily", true) ||
-        sourceName.contains("webtoonxyz", true)
+    return MANHWA_SOURCES.any { sourceName.contains(it, ignoreCase = true) }
 }
 
 private fun isWebtoonSource(sourceName: String): Boolean {
-    return sourceName.contains("mangatoon", true) ||
-        sourceName.contains("manmanga", true) ||
-        sourceName.contains("toomics", true) ||
-        sourceName.contains("toontop", true) ||
-        sourceName.contains("webcomics", true) ||
-        sourceName.contains("webtoons", true) ||
-        sourceName.contains("webtoon", true)
+    return WEBTOON_SOURCES.any { sourceName.contains(it, ignoreCase = true) }
 }
 
 private fun isComicSource(sourceName: String): Boolean {
-    return sourceName.contains("8muses", true) ||
-        sourceName.contains("allporncomic", true) ||
-        sourceName.contains("ciayo comics", true) ||
-        sourceName.contains("comicextra", true) ||
-        sourceName.contains("comicpunch", true) ||
-        sourceName.contains("cyanide", true) ||
-        sourceName.contains("dilbert", true) ||
-        sourceName.contains("eggporncomics", true) ||
-        sourceName.contains("existential comics", true) ||
-        sourceName.contains("hiveworks comics", true) ||
-        sourceName.contains("milftoon", true) ||
-        sourceName.contains("myhentaicomics", true) ||
-        sourceName.contains("myhentaigallery", true) ||
-        sourceName.contains("gunnerkrigg", true) ||
-        sourceName.contains("oglaf", true) ||
-        sourceName.contains("patch friday", true) ||
-        sourceName.contains("porncomix", true) ||
-        sourceName.contains("questionable content", true) ||
-        sourceName.contains("readcomiconline", true) ||
-        sourceName.contains("read comics online", true) ||
-        sourceName.contains("swords comic", true) ||
-        sourceName.contains("teabeer comics", true) ||
-        sourceName.contains("xkcd", true)
+    return COMIC_SOURCES.any { sourceName.contains(it, ignoreCase = true) }
 }
 
 private fun isManhuaSource(sourceName: String): Boolean {
-    return sourceName.contains("1st kiss manhua", true) ||
-        sourceName.contains("hero manhua", true) ||
-        sourceName.contains("manhuabox", true) ||
-        sourceName.contains("manhuaus", true) ||
-        sourceName.contains("manhuas world", true) ||
-        sourceName.contains("manhuas.net", true) ||
-        sourceName.contains("readmanhua", true) ||
-        sourceName.contains("wuxiaworld", true) ||
-        sourceName.contains("manhua", true)
+    return MANHUA_SOURCES.any { sourceName.contains(it, ignoreCase = true) }
 }
+
+private val MANGA_SOURCES = listOf(
+    "1manga.co",
+    "3hentai",
+    "achymanga",
+    "akaza scans",
+    "akuma",
+    "allmanga",
+    "alpha manga",
+    "aqua manga",
+    "arena scans",
+    "asmhentai",
+    "assorted scans",
+    "aster scans",
+    "athrea scans",
+    "atsumaru",
+    "bara manga online",
+    "bbato",
+    "bookwalker",
+    "borat scans",
+    "brainrotcomics",
+    "bun manga",
+    "clone manga",
+    "coffee manga",
+    "colorized mangas",
+    "comic growl",
+    "comick",
+    "comivex",
+    "crunchyroll manga",
+    "cubari",
+    "cucumber manga",
+    "danbooru",
+    "death toll scans",
+    "decadence scans",
+    "desirescans",
+    "diva scans",
+    "dlsite",
+    "dokibl",
+    "doudoudoujin",
+    "doujin.io - j18",
+    "doujins",
+    "dream-manga",
+    "dynasty scans",
+    "eahentai",
+    "emaqi",
+    "eris scans",
+    "eva scans",
+    "ezmanga",
+    "fastest manga",
+    "frieren online",
+    "gakamangas",
+    "galaxydegenscans",
+    "gourmet scans",
+    "guya",
+    "hachirumi",
+    "harimanga.co.uk",
+    "harimanga.us.com",
+    "hentai desi",
+    "hentai image",
+    "hentai.name",
+    "hentai.yoga",
+    "hentai1.io",
+    "hentai18",
+    "hentai20",
+    "hentai20.ink",
+    "hentai4free",
+    "hentaiclap",
+    "hentaidad",
+    "hentaideck",
+    "hentaienvy",
+    "hentaiera",
+    "hentaifc",
+    "hentaiforce",
+    "hentaifox",
+    "hentaifull",
+    "hentaihand",
+    "hentaihere",
+    "hentaikisu",
+    "hentaikun",
+    "hentailoop",
+    "hentainexus",
+    "hentaipaw",
+    "hentaipill",
+    "hentairead",
+    "hentairead.io",
+    "hentairox",
+    "hentairun",
+    "hentaixcomic",
+    "hentaixdickgirl",
+    "hentaixyuri",
+    "hentaizap",
+    "hentara",
+    "hiperdex",
+    "hm2d",
+    "hni-scantrad",
+    "imhentai",
+    "infinite-scan",
+    "iro manga",
+    "k manga",
+    "kaiji manga online",
+    "kaizen scan",
+    "kaliscan.org",
+    "kaliscans.org",
+    "kayn scans",
+    "kensscan",
+    "keroscans",
+    "king of shojo",
+    "kissmanga.in",
+    "koakuma",
+    "kodansha",
+    "kokomangas",
+    "ksgroupscans",
+    "kun manga online",
+    "kunmanga.co.uk",
+    "kuramanga",
+    "lagoon scans",
+    "lazy monki scans",
+    "lector hentai",
+    "lhtranslation",
+    "lily manga",
+    "linkmanga",
+    "lovesjane scans",
+    "lunar manga",
+    "luscious",
+    "madara scans",
+    "madaradex",
+    "madokami",
+    "magical translators",
+    "magus manga",
+    "mahouirexnohentaikarte",
+    "manga 18x",
+    "manga ball",
+    "manga club",
+    "manga dass",
+    "manga demon",
+    "manga district",
+    "manga draft",
+    "manga drama",
+    "manga eclipse",
+    "manga lotus",
+    "manga million",
+    "manga mtl",
+    "manga multi",
+    "manga omega",
+    "manga plus by shueisha",
+    "manga plus creators by shueisha",
+    "manga plus tv",
+    "manga trend",
+    "manga up!",
+    "manga-bay",
+    "manga.uno",
+    "manga18.club",
+    "manga18free",
+    "manga18fx",
+    "manga18me",
+    "mangabat",
+    "mangabolt",
+    "mangacherri",
+    "mangack",
+    "mangacloud",
+    "mangacrazy",
+    "mangade",
+    "mangadex",
+    "mangadna",
+    "mangadot",
+    "mangafire",
+    "mangaforfree.com",
+    "mangaforfree.net",
+    "mangafox",
+    "mangafox.fun",
+    "mangafreak",
+    "mangafree",
+    "mangageko",
+    "mangagg",
+    "mangago",
+    "mangahere",
+    "mangahere.onl",
+    "mangahome",
+    "mangahot",
+    "mangahub",
+    "mangak",
+    "mangakakalot",
+    "mangakakalot.fun",
+    "mangakatana",
+    "mangalix",
+    "mangamachina",
+    "mangamaniacs",
+    "mangamelon",
+    "mangamo",
+    "manganato",
+    "manganel",
+    "manganow",
+    "mangaonline.fun",
+    "mangaowl.io",
+    "mangapanda.onl",
+    "mangapark.tv",
+    "mangapill",
+    "mangaplaza",
+    "mangaread.org",
+    "mangareader.site",
+    "mangas sin censura",
+    "mangastash",
+    "mangasushi",
+    "mangataro",
+    "mangatellers",
+    "mangatoday",
+    "mangatoon",
+    "mangatown",
+    "mangayi",
+    "mist scans",
+    "monochrome scans",
+    "myhentaicomics",
+    "myhentaigallery",
+    "mymangalist",
+    "myreadingmanga",
+    "naisho",
+    "nhentai yaoi",
+    "nhentai.com",
+    "nhentai.to",
+    "nhentai.website",
+    "nhentai.xxx",
+    "niadd",
+    "ninehentai",
+    "novelcool",
+    "novelcrow",
+    "noveldex",
+    "nux scans",
+    "octopusmanga",
+    "one piece fans",
+    "one punch man online",
+    "onemanga.info",
+    "only the best hentai",
+    "pandachaika",
+    "paradise scans",
+    "pixiv",
+    "rackus",
+    "read attack on titan shingeki no kyojin manga",
+    "read berserk manga",
+    "read black clover manga online",
+    "read bleach manga online",
+    "read blue lock manga online",
+    "read chainsaw man manga online",
+    "read fairy tail & edens zero manga online",
+    "read horimiya online",
+    "read ichi the witch manga online",
+    "read jujutsu kaisen manga online",
+    "read kagurabachi manga online",
+    "read kingdom manga online",
+    "read maid sama manga online",
+    "read nanatsu no taizai 7 deadly sins manga online",
+    "read one piece manga online",
+    "read one-punch man manga online",
+    "read sakamoto days manga online",
+    "read the beginning after the end manga online",
+    "read the exiled heavy knight manga online",
+    "read tokyo ghoul re & tokyo ghoul manga online",
+    "read vagabond manga",
+    "readmanga18",
+    "reimanga",
+    "rokuhentai",
+    "rolia scan",
+    "rose squad scans",
+    "ruridragon manga online",
+    "s2manga",
+    "sankaku complex",
+    "schale scans",
+    "simply hentai",
+    "spyfakku",
+    "sunshine butterfly scans",
+    "swordmangas",
+    "tcb scans",
+    "the girl from random chatting manga online",
+    "the hentai",
+    "topmanga",
+    "tower of god manga online",
+    "tritiniascans",
+    "twicomi",
+    "vgperson",
+    "violet scans",
+    "viz",
+    "vyvymanga",
+    "webdex scans",
+    "weeb central",
+    "writer scans",
+    "xomanga",
+    "yabai",
+    "yaoi haven reborn",
+    "yaoi manga online",
+    "yaoi.me",
+    "yaoihub",
+    "yaoiscan",
+    "yurivan",
+    "zazamanga",
+    "zinmanga.art",
+    "zinmanga.net",
+)
+
+private val MANHWA_SOURCES = listOf(
+    "arven scans",
+    "asmodeus scans",
+    "asura scans",
+    "asuratoons",
+    "clanmanhwa",
+    "comic asura",
+    "flame comics",
+    "gensura",
+    "genz toons",
+    "grim scans",
+    "hentaitnt",
+    "hive scans",
+    "infinityscans",
+    "ken scans",
+    "kewn scans",
+    "lezhin comics",
+    "lua scans",
+    "luna toons",
+    "luxmanga",
+    "manhwa comics",
+    "manhwa reads",
+    "manhwa toon",
+    "manhwa-raw",
+    "manhwa18",
+    "manhwa18.cc",
+    "manhwa18.net",
+    "manhwa18.today",
+    "manhwa18dash",
+    "manhwa18tx",
+    "manhwa210",
+    "manhwa68",
+    "manhwabuddy",
+    "manhwaclub.net",
+    "manhwaddict",
+    "manhwaden",
+    "manhwafan",
+    "manhwagalaxy",
+    "manhwah",
+    "manhwahub.to",
+    "manhwalike",
+    "manhwaonline",
+    "manhwaread",
+    "manhwatop",
+    "manhwaus",
+    "manhwax",
+    "manhwaz",
+    "manhwazone",
+    "manta comics",
+    "meitoon",
+    "milftoon",
+    "nyx scans",
+    "omega scans",
+    "orion scans",
+    "philia scans",
+    "pornhwa.me",
+    "pornhwa.pro",
+    "pornhwa18",
+    "pornhwadb reader",
+    "pornhwaz",
+    "rage scans",
+    "raven scans",
+    "read solo leveling manga manhwa online",
+    "renascans",
+    "revival scans",
+    "ritharscans",
+    "sana scans",
+    "saymanhwa",
+    "scythe scans",
+    "setsu scans",
+    "siren scans",
+    "stonescape",
+    "tappytoon",
+    "temple scan",
+    "thunder scans",
+    "tidal scans",
+    "timelesstoons",
+    "toomics",
+    "toongod",
+    "toonily",
+    "toontop",
+    "toptoon",
+    "valir scans",
+    "vortex scans",
+    "voyce.me",
+    "wildtoon",
+)
+
+private val MANHUA_SOURCES = listOf(
+    "dragontea",
+    "drake scans",
+    "goda",
+    "manhua plus",
+    "manhuahot",
+    "manhuanext",
+    "manhuaplus",
+    "manhuaplus.top",
+    "manhuarm",
+    "manhuatop",
+    "manhuaus",
+    "murimscan",
+    "qi scans",
+    "top manhua",
+    "topmanhua.fan",
+    "webnex",
+    "yakshacomics",
+    "yellownote",
+)
+
+private val WEBTOON_SOURCES = listOf(
+    "aethon webcomics",
+    "baetoon",
+    "comikey",
+    "coolmic",
+    "dashtoon",
+    "doro toons",
+    "elf toon",
+    "honeytoon",
+    "hypercomic",
+    "inkr",
+    "lgbtoon",
+    "myth toons",
+    "namicomi",
+    "nuvia toon",
+    "qtoon",
+    "taddy ink (webtoons)",
+    "tapas",
+    "the duck webcomics",
+    "the wandering inn",
+    "toon hub",
+    "toongrab",
+    "toonhey",
+    "toonizy",
+    "toonkotsu",
+    "toonlook",
+    "toonspace",
+    "toonsutra",
+    "webcomics",
+    "webtoon hentai",
+    "webtoonlib",
+    "webtoons.com",
+    "webtoonscan",
+    "webtoonxyz",
+)
+
+private val COMIC_SOURCES = listOf(
+    "18 porn comic",
+    "4porncomic",
+    "8muses",
+    "allporncomic",
+    "allporncomic.io",
+    "allporncomics.co",
+    "arknights comics",
+    "aurora",
+    "batcave",
+    "buttsmithy",
+    "cartoonporn",
+    "clown corps",
+    "collected curios",
+    "comic fury",
+    "comicland",
+    "comicskingdom",
+    "commit strip",
+    "coomer",
+    "cutie comics",
+    "cyanide & happiness",
+    "dark legacy comics",
+    "dark science",
+    "darths & droids",
+    "dc universe infinite",
+    "deviantart",
+    "digimon web",
+    "digital comic museum",
+    "dragon ball multiverse",
+    "e621",
+    "eggporncomics",
+    "el goonish shive",
+    "elan school",
+    "erofus",
+    "existential comics",
+    "extra fabulous comics",
+    "fanon",
+    "free adult comix",
+    "fsi comics",
+    "futapo",
+    "gede comix",
+    "globalcomix",
+    "gocomics",
+    "gone with the blastwave",
+    "grrl power comic",
+    "gunnerkrigg court",
+    "hd porn comics",
+    "history of hyrule",
+    "hiveworks comics",
+    "holonometria",
+    "honkaiimpact3",
+    "i roved out",
+    "ilikecomix",
+    "keenspot",
+    "kemono",
+    "kemono café",
+    "kill six billion demons",
+    "kingcomix",
+    "league of legends",
+    "loading artist",
+    "megatokyo",
+    "mlbb lore",
+    "multporn",
+    "myadultcomics",
+    "myreadingcomic",
+    "ninko comics",
+    "oglaf",
+    "oh joy sex toy",
+    "oots",
+    "patch friday",
+    "pawchive",
+    "pepper&carrot",
+    "plumics",
+    "porncomix",
+    "questionable content",
+    "randowiz",
+    "read comics online",
+    "readcomicsonline.lol",
+    "real life comics",
+    "ruby comics",
+    "rule34",
+    "rule34comic",
+    "sabrina online",
+    "sandra and woo",
+    "saturday morning breakfast comics",
+    "schlock mercenary",
+    "sexkomix2",
+    "snafu comics",
+    "super mega",
+    "swords comic",
+    "the draw play",
+    "the far side",
+    "tinyview",
+    "transfusions",
+    "vixen logic",
+    "w porn comics",
+    "xkcd",
+    "xoxo comics",
+    "xyz comics",
+    "yiff comics",
+    "ysk comics",
+    "zipcomic",
+)
 
 enum class MangaType {
     TYPE_MANGA,
