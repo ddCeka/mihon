@@ -7,6 +7,7 @@ enum class AppTheme(val titleRes: StringResource?) {
     DEFAULT(MR.strings.label_default),
     MONET(MR.strings.theme_monet),
     CATPPUCCIN(MR.strings.theme_catppuccin),
+    CHRISTMAS(MR.strings.theme_christmas),
     GOTHAM(MR.strings.theme_gotham),
     GREEN_APPLE(MR.strings.theme_greenapple),
     GRUVBOX(MR.strings.theme_gruvbox),

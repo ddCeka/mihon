@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Christmas Light Palette (Eye-Comfort Manga Reading) -->
+<resources>
+    <color name="christmas_primary">#993B36</color>
+    <color name="christmas_onPrimary">#FAF6EE</color>
+    <color name="christmas_primaryContainer">#EED4D1</color>
+    <color name="christmas_onPrimaryContainer">#3B1210</color>
+    <color name="christmas_secondary">#386649</color>
+    <color name="christmas_onSecondary">#FAF6EE</color>
+    <color name="christmas_secondaryContainer">#D5E6DA</color>
+    <color name="christmas_onSecondaryContainer">#11291A</color>
+    <color name="christmas_tertiary">#85642B</color>
+    <color name="christmas_onTertiary">#FAF6EE</color>
+    <color name="christmas_tertiaryContainer">#EDE0C8</color>
+    <color name="christmas_onTertiaryContainer">#2B1E08</color>
+    <color name="christmas_error">#A63A32</color>
+    <color name="christmas_onError">#FAF6EE</color>
+    <color name="christmas_errorContainer">#F2D4D0</color>
+    <color name="christmas_onErrorContainer">#3B110E</color>
+    <color name="christmas_background">#EDE8DC</color>
+    <color name="christmas_onBackground">#252B27</color>
+    <color name="christmas_surface">#F4F0E6</color>
+    <color name="christmas_onSurface">#252B27</color>
+    <color name="christmas_surfaceVariant">#DFDBD0</color>
+    <color name="christmas_onSurfaceVariant">#4A524C</color>
+    <color name="christmas_outline">#79827B</color>
+    <color name="christmas_outlineVariant">#C4C2B7</color>
+    <color name="christmas_scrim">#000000</color>
+    <color name="christmas_inverseSurface">#252B27</color>
+    <color name="christmas_inverseOnSurface">#EDE8DC</color>
+    <color name="christmas_inversePrimary">#E08B86</color>
+    <color name="christmas_surfaceDim">#DDD7C8</color>
+    <color name="christmas_surfaceBright">#F8F5ED</color>
+    <color name="christmas_surfaceContainerLowest">#FCF9F2</color>
+    <color name="christmas_surfaceContainerLow">#F4F0E6</color>
+    <color name="christmas_surfaceContainer">#ECE6D9</color>
+    <color name="christmas_surfaceContainerHigh">#E4DEC9</color>
+    <color name="christmas_surfaceContainerHighest">#DDD6C1</color>
+</resources>
