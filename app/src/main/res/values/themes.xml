@@ -125,6 +125,46 @@
         <item name="colorSurfaceContainerLowest">@color/catppuccin_surfaceContainerLowest</item>
     </style>
 
+    <!--== Christmas Theme ==-->
+    <style name="Theme.Tachiyomi.Christmas">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/christmas_primary</item>
+        <item name="colorOnPrimary">@color/christmas_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/christmas_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/christmas_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/christmas_inversePrimary</item>
+        <item name="colorSecondary">@color/christmas_secondary</item>
+        <item name="colorOnSecondary">@color/christmas_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/christmas_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/christmas_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/christmas_tertiary</item>
+        <item name="colorOnTertiary">@color/christmas_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/christmas_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/christmas_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/christmas_background</item>
+        <item name="colorOnBackground">@color/christmas_onBackground</item>
+        <item name="colorSurface">@color/christmas_surface</item>
+        <item name="colorOnSurface">@color/christmas_onSurface</item>
+        <item name="colorSurfaceVariant">@color/christmas_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/christmas_onSurfaceVariant</item>
+        <item name="colorSurfaceInverse">@color/christmas_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/christmas_inverseOnSurface</item>
+        <item name="colorError">@color/christmas_error</item>
+        <item name="colorOnError">@color/christmas_onError</item>
+        <item name="colorErrorContainer">@color/christmas_errorContainer</item>
+        <item name="colorOnErrorContainer">@color/christmas_onErrorContainer</item>
+        <item name="colorOutline">@color/christmas_outline</item>
+        <item name="colorOutlineVariant">@color/christmas_outlineVariant</item>
+        <item name="scrimBackground">@color/christmas_scrim</item>
+        <item name="colorSurfaceBright">@color/christmas_surfaceBright</item>
+        <item name="colorSurfaceDim">@color/christmas_surfaceDim</item>
+        <item name="colorSurfaceContainer">@color/christmas_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/christmas_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/christmas_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/christmas_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/christmas_surfaceContainerLowest</item>
+    </style>
+
     <!--== Gotham Theme ==-->
     <style name="Theme.Tachiyomi.Gotham">
         <!-- Theme Colors -->

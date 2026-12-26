@@ -239,6 +239,7 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_monet">Dynamic</string>
     <string name="theme_catppuccin">Catppuccin</string>
+    <string name="theme_christmas">Holiday</string>
     <string name="theme_gotham">Gotham</string>
     <string name="theme_greenapple">Green Apple</string>
     <string name="theme_gruvbox">Gruvbox</string>
