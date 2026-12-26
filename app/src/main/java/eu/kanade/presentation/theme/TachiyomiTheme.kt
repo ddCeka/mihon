@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
+import eu.kanade.presentation.theme.colorscheme.ChristmasColorScheme
 import eu.kanade.presentation.theme.colorscheme.GothamColorScheme
 import eu.kanade.presentation.theme.colorscheme.GreenAppleColorScheme
 import eu.kanade.presentation.theme.colorscheme.GruvboxColorScheme
@@ -95,6 +96,7 @@ private fun getThemeColorScheme(
 private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(
     AppTheme.DEFAULT to TachiyomiColorScheme,
     AppTheme.CATPPUCCIN to CatppuccinColorScheme,
+    AppTheme.CHRISTMAS to ChristmasColorScheme,
     AppTheme.GOTHAM to GothamColorScheme,
     AppTheme.GREEN_APPLE to GreenAppleColorScheme,
     AppTheme.GRUVBOX to GruvboxColorScheme,
