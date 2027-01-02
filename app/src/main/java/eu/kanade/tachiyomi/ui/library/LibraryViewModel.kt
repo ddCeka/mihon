@@ -473,7 +473,7 @@ class LibraryViewModel(
                 filterBookmarked = it[11] as TriState,
                 filterCompleted = it[12] as TriState,
                 filterIntervalCustom = it[13] as TriState,
-            )            
+            )
         }
     }
 

@@ -105,7 +105,7 @@ fun UpdateScreen(
             },
         )
     }
-    
+
     Scaffold(
         topBar = { scrollBehavior ->
             UpdatesAppBar(
